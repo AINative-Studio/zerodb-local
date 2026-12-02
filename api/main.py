@@ -34,6 +34,12 @@ from routers.conflict_resolution import router as conflict_resolution_router
 from routers.pull_sync import router as pull_sync_router
 from routers.sync_history import router as sync_history_router
 from routers.raymond import router as raymond_router
+from routers.tables_cloud import (
+    router as tables_cloud_router,
+    usage_router as project_usage_router,
+    CloudAPIError,
+    cloud_api_error_handler,
+)
 
 # Backend selector
 from auth import get_current_user_flexible
@@ -148,6 +154,8 @@ app = FastAPI(
 
 # Setup global error handlers
 setup_error_handlers(app)
+# Cloud-compatible table routes render errors in Cloud's envelope (Refs #180)
+app.add_exception_handler(CloudAPIError, cloud_api_error_handler)
 
 # CORS Middleware - Allow dashboard and other local services
 app.add_middleware(
@@ -226,7 +234,17 @@ for _prefix_base in ["/v1", "/api/v1"]:
     app.include_router(projects_router, prefix=f"{_prefix_base}/projects", tags=["Projects"], dependencies=_signed_in)
     app.include_router(vectors_router, prefix=f"{_prefix_base}/projects/{{project_id}}/database/vectors", tags=["Vectors"], dependencies=_signed_in)
     app.include_router(memory_router, prefix=f"{_prefix_base}/projects/{{project_id}}/database/memory", tags=["Memory"], dependencies=_signed_in)
-    app.include_router(tables_router, prefix=f"{_prefix_base}/projects/{{project_id}}/database/tables", tags=["Tables"], dependencies=_signed_in)
+    # Refs #180: ZeroDB Cloud's table/row API. Where it and the original
+    # local tables router define the same path+method (create/list/get/delete
+    # table, query), the router registered first wins. /api/v1 is the
+    # Cloud-compatible surface, so the Cloud router goes first there; /v1 keeps
+    # the original local shapes the dashboard uses and only gains the routes
+    # it was missing (rows, rows/{row_id}, batch, bulk, restore, count).
+    _tables_prefix = f"{_prefix_base}/projects/{{project_id}}/database/tables"
+    _table_routers = [tables_cloud_router, tables_router] if _prefix_base == "/api/v1" else [tables_router, tables_cloud_router]
+    for _table_router in _table_routers:
+        app.include_router(_table_router, prefix=_tables_prefix, tags=["Tables"], dependencies=_signed_in)
+    app.include_router(project_usage_router, prefix=f"{_prefix_base}/projects", tags=["Projects"], dependencies=_signed_in)
     app.include_router(files_router, prefix=f"{_prefix_base}/projects/{{project_id}}/database/files", tags=["Files"], dependencies=_signed_in)
     app.include_router(events_router, prefix=f"{_prefix_base}/projects/{{project_id}}/database/events", tags=["Events"], dependencies=_signed_in)
     app.include_router(sync_state_router, prefix=f"{_prefix_base}/projects/{{project_id}}/sync", tags=["Sync State"], dependencies=_signed_in)

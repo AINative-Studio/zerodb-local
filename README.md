@@ -176,6 +176,21 @@ Every create form opens in a guided mode with plain-language fields, with an **A
 - **Cloud Sync**: Bidirectional sync with ZeroDB Cloud
 - **Production-Ready**: Same code paths as cloud for consistency
 
+### Pointing a ZeroDB Cloud client at ZeroDB Local
+
+Routes under `/api/v1` use ZeroDB Cloud's request and response shapes for tables and rows, so an app written against Cloud can run against a local server by changing its base URL. Routes under `/v1` keep the original local shapes that the dashboard uses.
+
+```bash
+zerodb serve --port 8000
+curl -s -X POST localhost:8000/api/v1/projects -H 'content-type: application/json' -d '{"name":"my-app"}'
+# then, in the app's environment:
+#   ZeroDB base URL -> http://localhost:8000   (or .../api/v1, depending on how the client builds paths)
+#   project id      -> the "id" returned above
+#   API key / token -> any value, unless ZERODB_LOCAL_API_KEY is set
+```
+
+Cloud's table/row routes served under `/api/v1/projects/{project_id}`: `GET /usage`; `POST`/`GET /database/tables`; `GET /database/tables/{table_id}`; `DELETE /database/tables/{table_name}`; and under `/database/tables/{table_name}`: `POST`/`GET /rows`, `POST /rows/batch`, `PUT`/`DELETE /rows/bulk`, `GET`/`PUT`/`DELETE /rows/{row_id}`, `POST /rows/{row_id}/restore`, `POST /query`, `GET`/`POST /count`. Filters accept Cloud's MongoDB-style operators (`$eq`, `$ne`, `$gt`, `$gte`, `$lt`, `$lte`, `$in`, `$nin`, `$contains`, `$icontains`, `$regex`, `$ieq`, `$elemMatch`, `$exists`, `$and`, `$or`, `$nor`). Tables are not created on first insert: create them first, as you would in a Cloud project. Vector, memory, event and file routes still use local shapes.
+
 ---
 
 ## Full Mode (Docker)
