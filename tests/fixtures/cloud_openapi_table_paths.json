@@ -1,0 +1,46 @@
+{
+  "_source": "https://api.ainative.studio/openapi.json",
+  "_retrieved": "2026-12-02",
+  "_note": "ZeroDB Cloud table/row/usage paths and methods. Regenerate with scripts/update_cloud_table_paths.py when Cloud adds a route.",
+  "paths": {
+    "/api/v1/projects/{project_id}/database/tables": [
+      "GET",
+      "POST"
+    ],
+    "/api/v1/projects/{project_id}/database/tables/{table_id}": [
+      "GET"
+    ],
+    "/api/v1/projects/{project_id}/database/tables/{table_name}": [
+      "DELETE"
+    ],
+    "/api/v1/projects/{project_id}/database/tables/{table_name}/count": [
+      "GET",
+      "POST"
+    ],
+    "/api/v1/projects/{project_id}/database/tables/{table_name}/query": [
+      "POST"
+    ],
+    "/api/v1/projects/{project_id}/database/tables/{table_name}/rows": [
+      "GET",
+      "POST"
+    ],
+    "/api/v1/projects/{project_id}/database/tables/{table_name}/rows/batch": [
+      "POST"
+    ],
+    "/api/v1/projects/{project_id}/database/tables/{table_name}/rows/bulk": [
+      "DELETE",
+      "PUT"
+    ],
+    "/api/v1/projects/{project_id}/database/tables/{table_name}/rows/{row_id}": [
+      "DELETE",
+      "GET",
+      "PUT"
+    ],
+    "/api/v1/projects/{project_id}/database/tables/{table_name}/rows/{row_id}/restore": [
+      "POST"
+    ],
+    "/api/v1/projects/{project_id}/usage": [
+      "GET"
+    ]
+  }
+}
