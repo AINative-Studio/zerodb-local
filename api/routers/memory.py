@@ -43,7 +43,7 @@ class MemorySearch(BaseModel):
     """Schema for searching agent memory"""
     query: str = Field(..., description="Search query")
     limit: int = Field(default=10, ge=1, le=100, description="Max results")
-    threshold: float = Field(default=0.7, ge=0, le=1, description="Similarity threshold")
+    threshold: float = Field(default=0, ge=0, le=1, description="Lowest score to return. 0 returns the best matches, up to limit")
     agent_id: Optional[str] = Field(default=None, description="Filter by agent ID")
     session_id: Optional[str] = Field(default=None, description="Filter by session ID")
     role: Optional[str] = Field(default=None, description="Filter by role")

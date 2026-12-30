@@ -120,7 +120,7 @@ The design canvas was drawn before checking the request models. The code follows
 
 - **Vectors use `namespace`, not "collection".** `VectorUpsert` is `{document, metadata, namespace, vector_id}`. The old client also sent `collection` to search, which the API ignores; fixed.
 - **No embedding-model picker and no "bring your own vector".** The upsert endpoint embeds `document` server-side and accepts neither a model nor raw values. Both need API changes first; the guided form says "We'll turn this into a vector for you" and leaves it there.
-- **Search threshold defaults to 0** (API default is 0.7, which hides most results for short queries). Results are ranked by score instead.
+- **Search threshold defaults to 0** (so is the API default). Results are ranked by score instead.
 - **File upload shows per-file state, not a percentage.** The API takes base64 in a JSON body, so there's no streaming progress to report.
 - **Event filter chips are computed from the loaded feed** (last 200 events), not from `/events/stats/summary`. Swap in stats if counts over a longer window matter.
 - **Types were wrong before this branch** (`File.name` vs `file_name`, `Event.type` vs `event_type`, `Table.row_count` that doesn't exist, …). `types/index.ts` now mirrors the Python response models.
