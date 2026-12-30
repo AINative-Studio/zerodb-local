@@ -45,7 +45,7 @@ class VectorSearch(BaseModel):
     """Schema for vector search"""
     query: str = Field(..., description="Search query text")
     limit: int = Field(default=10, ge=1, le=100, description="Max results to return")
-    threshold: float = Field(default=0.7, ge=0, le=1, description="Similarity threshold")
+    threshold: float = Field(default=0, ge=0, le=1, description="Lowest score to return. 0 returns the best matches, up to limit")
     # Refs #111: default None, not "default" -- an omitted namespace must
     # mean "search every namespace", the same as an explicit null already
     # correctly does. Defaulting to the string "default" made the two
